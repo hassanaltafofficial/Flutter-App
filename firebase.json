@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "hassan-s-learning",
+          "appId": "1:492750811312:android:97a704da00b519158ccb75",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "hassan-s-learning",
+          "configurations": {
+            "android": "1:492750811312:android:97a704da00b519158ccb75"
+          }
+        }
+      }
+    }
+  }
+}

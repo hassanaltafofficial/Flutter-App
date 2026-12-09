@@ -1,11 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:app1/main.dart';
+import 'package:app1/storage_service.dart';
 import 'package:app1/student_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _hassanJson = <String, dynamic>{
@@ -29,6 +34,61 @@ Future<void> openRegistrationPage(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('storage lab demonstrates RAM preferences SQLite and Hive', (
+    tester,
+  ) async {
+    late final Directory hiveDirectory;
+    await tester.runAsync(() async {
+      hiveDirectory = await Directory.systemTemp.createTemp(
+        'hassan-storage-test-',
+      );
+      Hive.init(hiveDirectory.path);
+      await Hive.openBox<dynamic>(HiveNoteStore.boxName);
+      await Hive.box<dynamic>(
+        HiveNoteStore.boxName,
+      ).add({'text': 'Practice Flutter storage', 'savedAt': 'test timestamp'});
+    });
+    SharedPreferences.setMockInitialValues({});
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    addTearDown(
+      () async => tester.runAsync(() async {
+        await Hive.close();
+        await hiveDirectory.delete(recursive: true);
+      }),
+    );
+
+    await tester.pumpWidget(const HassansLearningApp());
+    await tester.tap(find.text('Storage').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1. In-memory (RAM)'), findsOneWidget);
+    expect(find.text('2. SharedPreferences'), findsOneWidget);
+    expect(find.text('3. SQLite (sqflite)'), findsOneWidget);
+    expect(
+      find.text('This demo requires an Android or iOS device.'),
+      findsOneWidget,
+    );
+    expect(find.text('4. Hive'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('increment-memory')));
+    await tester.pump();
+    expect(find.text('Counter: 1'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('preference-name-input')),
+      'Hassan',
+    );
+    await tester.tap(find.byKey(const ValueKey('save-preference')));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved value: Hassan'), findsOneWidget);
+    expect(find.text('Practice Flutter storage'), findsOneWidget);
+  });
+
   testWidgets('product grid displays every product from the collection', (
     tester,
   ) async {

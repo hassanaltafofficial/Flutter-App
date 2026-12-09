@@ -1,9 +1,19 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'firebase_options.dart';
 import 'student.dart';
 import 'student_service.dart';
+import 'storage_lab.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
   runApp(const HassansLearningApp());
 }
 
@@ -158,7 +168,7 @@ class _ProductListPageState extends State<ProductListPage> {
   @override
   void initState() {
     super.initState();
-    _pages = [const ProductCatalogView(), null, null];
+    _pages = [const ProductCatalogView(), null, null, null];
   }
 
   void _selectPage(int index) {
@@ -167,7 +177,8 @@ class _ProductListPageState extends State<ProductListPage> {
       _pages[index] ??= switch (index) {
         0 => const ProductCatalogView(),
         1 => const ContactsPage(),
-        _ => StudentsPage(service: widget.studentService),
+        2 => StudentsPage(service: widget.studentService),
+        _ => const StorageLabPage(),
       };
     });
   }
@@ -225,6 +236,10 @@ class _ProductListPageState extends State<ProductListPage> {
             icon: Icon(Icons.school_outlined),
             label: 'Students',
           ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.storage_outlined),
+            label: 'Storage',
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -265,6 +280,10 @@ class _ProductListPageState extends State<ProductListPage> {
         const NavigationDrawerDestination(
           icon: Icon(Icons.school_outlined),
           label: Text('Students'),
+        ),
+        const NavigationDrawerDestination(
+          icon: Icon(Icons.storage_outlined),
+          label: Text('Storage'),
         ),
         const Divider(indent: 28, endIndent: 28),
         ListTile(

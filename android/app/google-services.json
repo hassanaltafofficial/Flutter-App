@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "492750811312",
+    "project_id": "hassan-s-learning",
+    "storage_bucket": "hassan-s-learning.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:492750811312:android:97a704da00b519158ccb75",
+        "android_client_info": {
+          "package_name": "com.example.app1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQ65JrEVqlXSretCX1Mg16Y0Hg_ajM4e8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
