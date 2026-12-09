@@ -11,6 +11,9 @@ navigation bar, bottom app bar with a floating action button, cards, and
 orientation-aware layouts. Registration validates contact and education
 details, radio selections, password confirmation, and optional memberships.
 Registration is a local UI demo; it does not transmit or persist personal data.
+The Students screen fetches user profiles from JSONPlaceholder over HTTP,
+decodes them into the `Student` model, and shows loading, error, and retry
+states. The model also supports JSON serialization and deserialization.
 
 ## Run and test
 

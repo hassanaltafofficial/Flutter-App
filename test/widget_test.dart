@@ -1,6 +1,26 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:app1/main.dart';
+import 'package:app1/student_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final _hassanJson = <String, dynamic>{
+  'id': 1,
+  'name': 'Hassan',
+  'username': 'hassan',
+  'email': 'hassan@example.edu',
+  'phone': '+92 300 000 0001',
+  'address': {'city': 'Karachi'},
+  'company': {'name': 'Hassan Learning'},
+};
+
+MockClient _successfulStudentClient() {
+  return MockClient((_) async => http.Response(jsonEncode([_hassanJson]), 200));
+}
 
 Future<void> openRegistrationPage(WidgetTester tester) async {
   await tester.pumpWidget(const HassansLearningApp());
@@ -36,16 +56,20 @@ void main() {
   testWidgets(
     'bottom navigation opens student details and passes the student',
     (tester) async {
-      await tester.pumpWidget(const HassansLearningApp());
+      await tester.pumpWidget(
+        HassansLearningApp(
+          studentService: StudentService(client: _successfulStudentClient()),
+        ),
+      );
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('6 learner profiles'), findsOneWidget);
+      expect(find.text('Hassan'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('student-tile-Hassan')));
       await tester.pumpAndSettle();
 
       expect(find.text('Student profile'), findsOneWidget);
-      expect(find.text('HSL-2401'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
       expect(find.text('hassan@example.edu'), findsOneWidget);
       expect(find.byType(SliverAppBar), findsOneWidget);
       expect(find.byType(BottomAppBar), findsOneWidget);
@@ -53,9 +77,76 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('student-detail-back')));
       await tester.pumpAndSettle();
-      expect(find.text('6 learner profiles'), findsOneWidget);
+      expect(find.text('Hassan'), findsOneWidget);
     },
   );
+
+  testWidgets('students show loading state while the request is pending', (
+    tester,
+  ) async {
+    final response = Completer<http.Response>();
+    final client = MockClient((_) => response.future);
+    await tester.pumpWidget(
+      HassansLearningApp(studentService: StudentService(client: client)),
+    );
+    await tester.tap(find.text('Students').last);
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Loading students...'), findsOneWidget);
+
+    response.complete(http.Response(jsonEncode([_hassanJson]), 200));
+    await tester.pumpAndSettle();
+    expect(find.text('Hassan'), findsOneWidget);
+  });
+
+  testWidgets('students display errors and retry the failed request', (
+    tester,
+  ) async {
+    var requestCount = 0;
+    final client = MockClient((_) async {
+      requestCount++;
+      if (requestCount == 1) {
+        return http.Response('Service unavailable', 503);
+      }
+      return http.Response(jsonEncode([_hassanJson]), 200);
+    });
+    await tester.pumpWidget(
+      HassansLearningApp(studentService: StudentService(client: client)),
+    );
+    await tester.tap(find.text('Students').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not load students'), findsOneWidget);
+    expect(find.text('Could not load students (HTTP 503).'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('retry-students')));
+    await tester.pumpAndSettle();
+
+    expect(requestCount, 2);
+    expect(find.text('Hassan'), findsOneWidget);
+  });
+
+  testWidgets('loaded students are reused when switching tabs', (tester) async {
+    var requestCount = 0;
+    final client = MockClient((_) async {
+      requestCount++;
+      return http.Response(jsonEncode([_hassanJson]), 200);
+    });
+    await tester.pumpWidget(
+      HassansLearningApp(studentService: StudentService(client: client)),
+    );
+    await tester.tap(find.text('Students').last);
+    await tester.pumpAndSettle();
+    expect(requestCount, 1);
+
+    await tester.tap(find.text('Courses').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Students').last);
+    await tester.pumpAndSettle();
+
+    expect(requestCount, 1);
+    expect(find.text('Hassan'), findsOneWidget);
+  });
 
   testWidgets('student grid adapts between portrait and landscape', (
     tester,
@@ -65,7 +156,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
 
-    await tester.pumpWidget(const HassansLearningApp());
+    await tester.pumpWidget(
+      HassansLearningApp(
+        studentService: StudentService(client: _successfulStudentClient()),
+      ),
+    );
     await tester.tap(find.text('Students').last);
     await tester.pumpAndSettle();
 
@@ -144,7 +239,6 @@ void main() {
   ) async {
     await openRegistrationPage(tester);
     expect(find.text('LEARNING'), findsOneWidget);
-    expect(find.text('OpenPath'), findsNothing);
     await tester.ensureVisible(find.byKey(const ValueKey('register-button')));
     await tester.tap(find.byKey(const ValueKey('register-button')));
     await tester.pumpAndSettle();

@@ -1,11 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'student.dart';
+import 'student_service.dart';
+
 void main() {
   runApp(const HassansLearningApp());
 }
 
 class HassansLearningApp extends StatelessWidget {
-  const HassansLearningApp({super.key});
+  const HassansLearningApp({
+    super.key,
+    this.studentService = const StudentService(),
+  });
+
+  final StudentService studentService;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +49,7 @@ class HassansLearningApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const ProductListPage(),
+      home: ProductListPage(studentService: studentService),
     );
   }
 }
@@ -132,7 +140,12 @@ const products = <Product>[
 ];
 
 class ProductListPage extends StatefulWidget {
-  const ProductListPage({super.key});
+  const ProductListPage({
+    super.key,
+    this.studentService = const StudentService(),
+  });
+
+  final StudentService studentService;
 
   @override
   State<ProductListPage> createState() => _ProductListPageState();
@@ -140,9 +153,23 @@ class ProductListPage extends StatefulWidget {
 
 class _ProductListPageState extends State<ProductListPage> {
   int _selectedIndex = 0;
+  late final List<Widget?> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _pages = [const ProductCatalogView(), null, null];
+  }
 
   void _selectPage(int index) {
-    setState(() => _selectedIndex = index);
+    setState(() {
+      _selectedIndex = index;
+      _pages[index] ??= switch (index) {
+        0 => const ProductCatalogView(),
+        1 => const ContactsPage(),
+        _ => StudentsPage(service: widget.studentService),
+      };
+    });
   }
 
   void _openRegistration() {
@@ -180,7 +207,7 @@ class _ProductListPageState extends State<ProductListPage> {
       drawer: _buildDrawer(),
       body: IndexedStack(
         index: _selectedIndex,
-        children: const [ProductCatalogView(), ContactsPage(), StudentsPage()],
+        children: [for (final page in _pages) page ?? const SizedBox.shrink()],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
@@ -420,67 +447,6 @@ const contacts = <Contact>[
   Contact(name: 'Ayisha', phoneNumber: '+92 307 000 0008'),
 ];
 
-class Student {
-  const Student({
-    required this.name,
-    required this.studentId,
-    required this.course,
-    required this.email,
-    required this.phoneNumber,
-  });
-
-  final String name;
-  final String studentId;
-  final String course;
-  final String email;
-  final String phoneNumber;
-}
-
-const students = <Student>[
-  Student(
-    name: 'Hassan',
-    studentId: 'HSL-2401',
-    course: 'Flutter Foundations',
-    email: 'hassan@example.edu',
-    phoneNumber: '+92 300 000 0001',
-  ),
-  Student(
-    name: 'Hussain',
-    studentId: 'HSL-2402',
-    course: 'Web Design Basics',
-    email: 'hussain@example.edu',
-    phoneNumber: '+92 301 000 0002',
-  ),
-  Student(
-    name: 'Ali',
-    studentId: 'HSL-2403',
-    course: 'Python for Everyone',
-    email: 'ali@example.edu',
-    phoneNumber: '+92 302 000 0003',
-  ),
-  Student(
-    name: 'Ahmad',
-    studentId: 'HSL-2404',
-    course: 'Digital Marketing',
-    email: 'ahmad@example.edu',
-    phoneNumber: '+92 303 000 0004',
-  ),
-  Student(
-    name: 'Usman',
-    studentId: 'HSL-2405',
-    course: 'Data Skills Starter',
-    email: 'usman@example.edu',
-    phoneNumber: '+92 304 000 0005',
-  ),
-  Student(
-    name: 'Rubab',
-    studentId: 'HSL-2406',
-    course: 'Creative Writing',
-    email: 'rubab@example.edu',
-    phoneNumber: '+92 305 000 0006',
-  ),
-];
-
 class ContactsPage extends StatelessWidget {
   const ContactsPage({super.key});
 
@@ -540,8 +506,29 @@ class ContactsPage extends StatelessWidget {
   }
 }
 
-class StudentsPage extends StatelessWidget {
-  const StudentsPage({super.key});
+class StudentsPage extends StatefulWidget {
+  const StudentsPage({super.key, this.service = const StudentService()});
+
+  final StudentService service;
+
+  @override
+  State<StudentsPage> createState() => _StudentsPageState();
+}
+
+class _StudentsPageState extends State<StudentsPage> {
+  late Future<List<Student>> _studentsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _studentsFuture = widget.service.fetchStudents();
+  }
+
+  void _retry() {
+    setState(() {
+      _studentsFuture = widget.service.fetchStudents();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -561,32 +548,92 @@ class StudentsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                '${students.length} learner profiles',
-                style: const TextStyle(color: Color(0xFF718078)),
+              const Text(
+                'Learner profiles from the online directory',
+                style: TextStyle(color: Color(0xFF718078)),
               ),
             ],
           ),
         ),
         Expanded(
-          child: OrientationBuilder(
-            builder: (context, orientation) {
-              final columns = orientation == Orientation.landscape ? 2 : 1;
-              return GridView.count(
-                key: const ValueKey('student-grid'),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                crossAxisCount: columns,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 8,
-                childAspectRatio: columns == 1 ? 3.8 : 2.8,
-                children: students
-                    .map(
-                      (student) => StudentCard(
-                        key: ValueKey('student-${student.name}'),
-                        student: student,
-                      ),
-                    )
-                    .toList(),
+          child: FutureBuilder<List<Student>>(
+            key: const ValueKey('students-future'),
+            future: _studentsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(),
+                      SizedBox(height: 14),
+                      Text('Loading students...'),
+                    ],
+                  ),
+                );
+              }
+
+              if (snapshot.hasError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_outlined,
+                          size: 42,
+                          color: Color(0xFF718078),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Could not load students',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${snapshot.error}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFF718078)),
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          key: const ValueKey('retry-students'),
+                          onPressed: _retry,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Try again'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              final loadedStudents = snapshot.data;
+              if (loadedStudents == null || loadedStudents.isEmpty) {
+                return const Center(child: Text('No student profiles found.'));
+              }
+
+              return OrientationBuilder(
+                builder: (context, orientation) {
+                  final columns = orientation == Orientation.landscape ? 2 : 1;
+                  return GridView.count(
+                    key: const ValueKey('student-grid'),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 8,
+                    childAspectRatio: columns == 1 ? 3.8 : 2.8,
+                    children: loadedStudents
+                        .map(
+                          (student) => StudentCard(
+                            key: ValueKey('student-${student.id}'),
+                            student: student,
+                          ),
+                        )
+                        .toList(),
+                  );
+                },
               );
             },
           ),
@@ -622,7 +669,7 @@ class StudentCard extends StatelessWidget {
           student.name,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
-        subtitle: Text('${student.studentId} · ${student.course}'),
+        subtitle: Text('ID ${student.id} · ${student.company}'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -693,12 +740,12 @@ class StudentDetailPage extends StatelessWidget {
                   _StudentInfoCard(
                     icon: Icons.badge_outlined,
                     label: 'Student ID',
-                    value: student.studentId,
+                    value: '${student.id}',
                   ),
                   _StudentInfoCard(
                     icon: Icons.school_outlined,
-                    label: 'Enrolled course',
-                    value: student.course,
+                    label: 'Organization',
+                    value: student.company,
                   ),
                   _StudentInfoCard(
                     icon: Icons.email_outlined,
@@ -706,8 +753,13 @@ class StudentDetailPage extends StatelessWidget {
                     value: student.email,
                   ),
                   _StudentInfoCard(
+                    icon: Icons.location_city_outlined,
+                    label: 'City',
+                    value: student.city,
+                  ),
+                  _StudentInfoCard(
                     icon: Icons.phone_outlined,
-                    label: 'Phone',
+                    label: 'Phone number',
                     value: student.phoneNumber,
                   ),
                 ],
