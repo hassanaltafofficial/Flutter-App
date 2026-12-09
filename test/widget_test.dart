@@ -2,12 +2,51 @@ import 'package:app1/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Future<void> openRegistrationPage(WidgetTester tester) async {
+  await tester.pumpWidget(const HassansLearningApp());
+  await tester.tap(find.byKey(const ValueKey('open-registration')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('registration displays validation for required form groups', (
+  testWidgets('contacts are built from the collection with call actions', (
     tester,
   ) async {
     await tester.pumpWidget(const HassansLearningApp());
-    expect(find.text("Hassan's"), findsOneWidget);
+
+    expect(find.text('Contacts'), findsOneWidget);
+    expect(find.text('10 people in your community'), findsOneWidget);
+    final list = tester.widget<ListView>(
+      find.byKey(const ValueKey('contact-list')),
+    );
+    final childrenDelegate = list.childrenDelegate;
+    expect(childrenDelegate, isA<SliverChildBuilderDelegate>());
+    expect(
+      (childrenDelegate as SliverChildBuilderDelegate).childCount,
+      contacts.length,
+    );
+    expect(find.text('Ava Martinez'), findsOneWidget);
+    expect(find.text('(415) 555-0132'), findsOneWidget);
+    expect(find.text('A'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('call-Ava Martinez')));
+    await tester.pumpAndSettle();
+    expect(find.text('Calling Ava Martinez at (415) 555-0132'), findsOneWidget);
+  });
+
+  testWidgets('contacts screen links to learner registration', (tester) async {
+    await tester.pumpWidget(const HassansLearningApp());
+    await tester.tap(find.byKey(const ValueKey('open-registration')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.byKey(const ValueKey('register-button')), findsOneWidget);
+  });
+
+  testWidgets('registration displays validation for required form groups', (
+    tester,
+  ) async {
+    await openRegistrationPage(tester);
     expect(find.text('LEARNING'), findsOneWidget);
     expect(find.text('OpenPath'), findsNothing);
     await tester.ensureVisible(find.byKey(const ValueKey('register-button')));
@@ -36,7 +75,7 @@ void main() {
   testWidgets('valid learner registration accepts all memberships', (
     tester,
   ) async {
-    await tester.pumpWidget(const HassansLearningApp());
+    await openRegistrationPage(tester);
 
     await tester.enterText(find.byKey(const ValueKey('first-name')), 'Taylor');
     await tester.enterText(find.byKey(const ValueKey('last-name')), 'Example');
@@ -124,7 +163,7 @@ void main() {
   testWidgets('phone email and password confirmation errors are specific', (
     tester,
   ) async {
-    await tester.pumpWidget(const HassansLearningApp());
+    await openRegistrationPage(tester);
 
     await tester.enterText(find.byKey(const ValueKey('email')), 'not-an-email');
     await tester.enterText(find.byKey(const ValueKey('phone')), '123abc');

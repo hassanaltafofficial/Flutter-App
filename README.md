@@ -1,10 +1,11 @@
 # Hassan's Learning
 
-A responsive Flutter learner-registration app. The form collects contact and
-education details, validates the institution and radio selections, checks
-password confirmation, and allows either no memberships or all three optional
-memberships. Registration is a local UI demo; it does not transmit or persist
-personal data.
+A Flutter learning community demo. The home screen builds its contact list
+with `ListView.builder` from a collection of `Contact` objects, showing an
+initial, name, phone number, and call action for each person. Use **Register**
+to open the learner-registration form, which validates contact and education
+details, radio selections, password confirmation, and optional memberships.
+Registration is a local UI demo; it does not transmit or persist personal data.
 
 ## Run and test
 

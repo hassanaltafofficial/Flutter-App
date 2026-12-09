@@ -41,7 +41,184 @@ class HassansLearningApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const RegistrationPage(),
+      home: const ContactsPage(),
+    );
+  }
+}
+
+class Contact {
+  const Contact({required this.name, required this.phoneNumber});
+
+  final String name;
+  final String phoneNumber;
+
+  String get firstLetter => name.trim()[0].toUpperCase();
+}
+
+const contacts = <Contact>[
+  Contact(name: 'Ava Martinez', phoneNumber: '(415) 555-0132'),
+  Contact(name: 'Benjamin Carter', phoneNumber: '(415) 555-0184'),
+  Contact(name: 'Chloe Nguyen', phoneNumber: '(628) 555-0141'),
+  Contact(name: 'Daniel Wilson', phoneNumber: '(510) 555-0173'),
+  Contact(name: 'Ella Thompson', phoneNumber: '(415) 555-0196'),
+  Contact(name: 'Farah Ahmed', phoneNumber: '(650) 555-0127'),
+  Contact(name: 'Gabriel Rivera', phoneNumber: '(408) 555-0159'),
+  Contact(name: 'Hannah Kim', phoneNumber: '(925) 555-0118'),
+  Contact(name: 'Isaac Brown', phoneNumber: '(707) 555-0165'),
+  Contact(name: 'Julia Patel', phoneNumber: '(415) 555-0109'),
+];
+
+class ContactsPage extends StatelessWidget {
+  const ContactsPage({super.key});
+
+  void _callContact(BuildContext context, Contact contact) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Calling ${contact.name} at ${contact.phoneNumber}'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          "Hassan's Learning",
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF183D32),
+          ),
+        ),
+        actions: [
+          TextButton.icon(
+            key: const ValueKey('open-registration'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const RegistrationPage()),
+            ),
+            icon: const Icon(Icons.person_add_alt_1_outlined),
+            label: const Text('Register'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Contacts',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: const Color(0xFF183D32),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${contacts.length} people in your community',
+                  style: const TextStyle(color: Color(0xFF718078)),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              key: const ValueKey('contact-list'),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              itemCount: contacts.length,
+              itemBuilder: (context, index) {
+                final contact = contacts[index];
+                return ContactListTile(
+                  key: ValueKey('contact-${contact.name}'),
+                  contact: contact,
+                  onCall: () => _callContact(context, contact),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ContactListTile extends StatelessWidget {
+  const ContactListTile({
+    required this.contact,
+    required this.onCall,
+    super.key,
+  });
+
+  final Contact contact;
+  final VoidCallback onCall;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE6EBE6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 25,
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF245B4A),
+              child: Text(
+                contact.firstLetter,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    contact.name,
+                    style: const TextStyle(
+                      color: Color(0xFF24382E),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    contact.phoneNumber,
+                    style: const TextStyle(
+                      color: Color(0xFF718078),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              key: ValueKey('call-${contact.name}'),
+              onPressed: onCall,
+              tooltip: 'Call ${contact.name}',
+              color: const Color(0xFF245B4A),
+              icon: const Icon(Icons.call_outlined),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
