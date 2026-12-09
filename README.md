@@ -1,9 +1,14 @@
 # Hassan's Learning
 
-A Flutter learning community demo. The home screen builds its contact list
-with `ListView.builder` from a collection of `Contact` objects, showing an
-initial, name, phone number, and call action for each person. Use **Register**
-to open the learner-registration form, which validates contact and education
+A Flutter learning community demo. The home screen displays a course catalog
+using `GridView.count` and a collection of `Product` objects. Open **Community
+contacts** for the contact list built with `ListView.builder`, **Students** for
+responsive student cards, or use **Register** to open the learner-registration
+form. Selecting a student opens a profile with a `SliverAppBar`; student data
+is passed through `Navigator.push`, and the detail screen returns with
+`Navigator.pop`. The app also demonstrates a navigation drawer, bottom
+navigation bar, bottom app bar with a floating action button, cards, and
+orientation-aware layouts. Registration validates contact and education
 details, radio selections, password confirmation, and optional memberships.
 Registration is a local UI demo; it does not transmit or persist personal data.
 

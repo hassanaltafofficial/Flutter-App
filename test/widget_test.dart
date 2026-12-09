@@ -9,12 +9,94 @@ Future<void> openRegistrationPage(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('contacts are built from the collection with call actions', (
+  testWidgets('product grid displays every product from the collection', (
     tester,
   ) async {
     await tester.pumpWidget(const HassansLearningApp());
 
-    expect(find.text('Contacts'), findsOneWidget);
+    expect(find.text('Explore courses'), findsOneWidget);
+    expect(
+      find.text('Find your next skill from 8 free courses.'),
+      findsOneWidget,
+    );
+    final grid = tester.widget<GridView>(
+      find.byKey(const ValueKey('product-grid')),
+    );
+    final childrenDelegate = grid.childrenDelegate;
+    expect(childrenDelegate, isA<SliverChildListDelegate>());
+    expect(
+      (childrenDelegate as SliverChildListDelegate).children.length,
+      products.length,
+    );
+    expect(find.text('Flutter Foundations'), findsOneWidget);
+    expect(find.text('Web Design Basics'), findsOneWidget);
+    expect(find.text('Python for Everyone'), findsOneWidget);
+  });
+
+  testWidgets(
+    'bottom navigation opens student details and passes the student',
+    (tester) async {
+      await tester.pumpWidget(const HassansLearningApp());
+      await tester.tap(find.text('Students').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('6 learner profiles'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('student-tile-Hassan')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Student profile'), findsOneWidget);
+      expect(find.text('HSL-2401'), findsOneWidget);
+      expect(find.text('hassan@example.edu'), findsOneWidget);
+      expect(find.byType(SliverAppBar), findsOneWidget);
+      expect(find.byType(BottomAppBar), findsOneWidget);
+      expect(find.byKey(const ValueKey('student-contact-fab')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('student-detail-back')));
+      await tester.pumpAndSettle();
+      expect(find.text('6 learner profiles'), findsOneWidget);
+    },
+  );
+
+  testWidgets('student grid adapts between portrait and landscape', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+
+    await tester.pumpWidget(const HassansLearningApp());
+    await tester.tap(find.text('Students').last);
+    await tester.pumpAndSettle();
+
+    var grid = tester.widget<GridView>(
+      find.byKey(const ValueKey('student-grid')),
+    );
+    expect(
+      (grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+          .crossAxisCount,
+      1,
+    );
+
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+
+    grid = tester.widget<GridView>(find.byKey(const ValueKey('student-grid')));
+    expect(
+      (grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+          .crossAxisCount,
+      2,
+    );
+  });
+
+  testWidgets('contacts are built from the collection with call actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const HassansLearningApp());
+    await tester.tap(find.byKey(const ValueKey('open-contacts')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Contacts'), findsNWidgets(2));
     expect(find.text('8 people in your community'), findsOneWidget);
     final list = tester.widget<ListView>(
       find.byKey(const ValueKey('contact-list')),
@@ -48,6 +130,8 @@ void main() {
 
   testWidgets('contacts screen links to learner registration', (tester) async {
     await tester.pumpWidget(const HassansLearningApp());
+    await tester.tap(find.byKey(const ValueKey('open-contacts')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('open-registration')));
     await tester.pumpAndSettle();
 

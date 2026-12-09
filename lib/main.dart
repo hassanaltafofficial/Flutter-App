@@ -41,7 +41,361 @@ class HassansLearningApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const ContactsPage(),
+      home: const ProductListPage(),
+    );
+  }
+}
+
+class Product {
+  const Product({
+    required this.name,
+    required this.category,
+    required this.price,
+    required this.duration,
+    required this.icon,
+    required this.color,
+  });
+
+  final String name;
+  final String category;
+  final String price;
+  final String duration;
+  final IconData icon;
+  final Color color;
+}
+
+const products = <Product>[
+  Product(
+    name: 'Flutter Foundations',
+    category: 'MOBILE DEVELOPMENT',
+    price: 'Free',
+    duration: '6 weeks',
+    icon: Icons.phone_android_rounded,
+    color: Color(0xFFDCEBE3),
+  ),
+  Product(
+    name: 'Web Design Basics',
+    category: 'DESIGN',
+    price: 'Free',
+    duration: '4 weeks',
+    icon: Icons.web_rounded,
+    color: Color(0xFFE6E2F2),
+  ),
+  Product(
+    name: 'Python for Everyone',
+    category: 'PROGRAMMING',
+    price: 'Free',
+    duration: '8 weeks',
+    icon: Icons.code_rounded,
+    color: Color(0xFFF2E7D7),
+  ),
+  Product(
+    name: 'Digital Marketing',
+    category: 'BUSINESS',
+    price: 'Free',
+    duration: '5 weeks',
+    icon: Icons.campaign_outlined,
+    color: Color(0xFFF1DFDF),
+  ),
+  Product(
+    name: 'Data Skills Starter',
+    category: 'DATA',
+    price: 'Free',
+    duration: '7 weeks',
+    icon: Icons.query_stats_rounded,
+    color: Color(0xFFDDE8F0),
+  ),
+  Product(
+    name: 'Creative Writing',
+    category: 'WRITING',
+    price: 'Free',
+    duration: '3 weeks',
+    icon: Icons.edit_note_rounded,
+    color: Color(0xFFF0E8D7),
+  ),
+  Product(
+    name: 'Introduction to AI',
+    category: 'TECHNOLOGY',
+    price: 'Free',
+    duration: '4 weeks',
+    icon: Icons.auto_awesome_outlined,
+    color: Color(0xFFE0E8DE),
+  ),
+  Product(
+    name: 'Career Readiness',
+    category: 'CAREER',
+    price: 'Free',
+    duration: '2 weeks',
+    icon: Icons.work_outline_rounded,
+    color: Color(0xFFE9E1E9),
+  ),
+];
+
+class ProductListPage extends StatefulWidget {
+  const ProductListPage({super.key});
+
+  @override
+  State<ProductListPage> createState() => _ProductListPageState();
+}
+
+class _ProductListPageState extends State<ProductListPage> {
+  int _selectedIndex = 0;
+
+  void _selectPage(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
+  void _openRegistration() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const RegistrationPage()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          "Hassan's Learning",
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF183D32),
+          ),
+        ),
+        actions: [
+          IconButton(
+            key: const ValueKey('open-contacts'),
+            tooltip: 'Community contacts',
+            onPressed: () => _selectPage(1),
+            icon: const Icon(Icons.contacts_outlined),
+          ),
+          TextButton(
+            key: const ValueKey('open-registration'),
+            onPressed: _openRegistration,
+            child: const Text('Register'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      drawer: _buildDrawer(),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: const [ProductCatalogView(), ContactsPage(), StudentsPage()],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: _selectPage,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.grid_view_rounded),
+            label: 'Courses',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.contacts_outlined),
+            label: 'Contacts',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.school_outlined),
+            label: 'Students',
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const ValueKey('register-fab'),
+        onPressed: _openRegistration,
+        icon: const Icon(Icons.person_add_alt_1),
+        label: const Text('Register'),
+      ),
+    );
+  }
+
+  Widget _buildDrawer() {
+    return NavigationDrawer(
+      selectedIndex: _selectedIndex,
+      onDestinationSelected: (index) {
+        Navigator.of(context).pop();
+        _selectPage(index);
+      },
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 24, 16, 16),
+          child: Text(
+            "Hassan's Learning",
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: const Color(0xFF183D32),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const NavigationDrawerDestination(
+          icon: Icon(Icons.grid_view_rounded),
+          label: Text('Courses'),
+        ),
+        const NavigationDrawerDestination(
+          icon: Icon(Icons.contacts_outlined),
+          label: Text('Contacts'),
+        ),
+        const NavigationDrawerDestination(
+          icon: Icon(Icons.school_outlined),
+          label: Text('Students'),
+        ),
+        const Divider(indent: 28, endIndent: 28),
+        ListTile(
+          leading: const Icon(Icons.person_add_alt_1_outlined),
+          title: const Text('Registration'),
+          onTap: () {
+            Navigator.of(context).pop();
+            _openRegistration();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class ProductCatalogView extends StatelessWidget {
+  const ProductCatalogView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Explore courses',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: const Color(0xFF183D32),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Find your next skill from ${products.length} free courses.',
+                style: const TextStyle(color: Color(0xFF718078)),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 900
+                  ? 4
+                  : constraints.maxWidth >= 600
+                  ? 3
+                  : 2;
+              return GridView.count(
+                key: const ValueKey('product-grid'),
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
+                crossAxisCount: columns,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.72,
+                children: products
+                    .map(
+                      (product) => ProductCard(
+                        key: ValueKey('product-${product.name}'),
+                        product: product,
+                      ),
+                    )
+                    .toList(),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ProductCard extends StatelessWidget {
+  const ProductCard({required this.product, super.key});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE6EBE6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: product.color,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  product.icon,
+                  size: 44,
+                  color: const Color(0xFF365B4A),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              product.category,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF718078),
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.7,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              product.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF24382E),
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    product.duration,
+                    style: const TextStyle(
+                      color: Color(0xFF718078),
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+                Text(
+                  product.price,
+                  style: const TextStyle(
+                    color: Color(0xFF245B4A),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -66,6 +420,67 @@ const contacts = <Contact>[
   Contact(name: 'Ayisha', phoneNumber: '+92 307 000 0008'),
 ];
 
+class Student {
+  const Student({
+    required this.name,
+    required this.studentId,
+    required this.course,
+    required this.email,
+    required this.phoneNumber,
+  });
+
+  final String name;
+  final String studentId;
+  final String course;
+  final String email;
+  final String phoneNumber;
+}
+
+const students = <Student>[
+  Student(
+    name: 'Hassan',
+    studentId: 'HSL-2401',
+    course: 'Flutter Foundations',
+    email: 'hassan@example.edu',
+    phoneNumber: '+92 300 000 0001',
+  ),
+  Student(
+    name: 'Hussain',
+    studentId: 'HSL-2402',
+    course: 'Web Design Basics',
+    email: 'hussain@example.edu',
+    phoneNumber: '+92 301 000 0002',
+  ),
+  Student(
+    name: 'Ali',
+    studentId: 'HSL-2403',
+    course: 'Python for Everyone',
+    email: 'ali@example.edu',
+    phoneNumber: '+92 302 000 0003',
+  ),
+  Student(
+    name: 'Ahmad',
+    studentId: 'HSL-2404',
+    course: 'Digital Marketing',
+    email: 'ahmad@example.edu',
+    phoneNumber: '+92 303 000 0004',
+  ),
+  Student(
+    name: 'Usman',
+    studentId: 'HSL-2405',
+    course: 'Data Skills Starter',
+    email: 'usman@example.edu',
+    phoneNumber: '+92 304 000 0005',
+  ),
+  Student(
+    name: 'Rubab',
+    studentId: 'HSL-2406',
+    course: 'Creative Writing',
+    email: 'rubab@example.edu',
+    phoneNumber: '+92 305 000 0006',
+  ),
+];
+
 class ContactsPage extends StatelessWidget {
   const ContactsPage({super.key});
 
@@ -82,66 +497,274 @@ class ContactsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Hassan's Learning",
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF183D32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Contacts',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: const Color(0xFF183D32),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${contacts.length} people in your community',
+                style: const TextStyle(color: Color(0xFF718078)),
+              ),
+            ],
           ),
         ),
-        actions: [
-          TextButton.icon(
-            key: const ValueKey('open-registration'),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const RegistrationPage()),
-            ),
-            icon: const Icon(Icons.person_add_alt_1_outlined),
-            label: const Text('Register'),
+        Expanded(
+          child: ListView.builder(
+            key: const ValueKey('contact-list'),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            itemCount: contacts.length,
+            itemBuilder: (context, index) {
+              final contact = contacts[index];
+              return ContactListTile(
+                key: ValueKey('contact-${contact.name}'),
+                contact: contact,
+                onCall: () => _callContact(context, contact),
+              );
+            },
           ),
-          const SizedBox(width: 8),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+class StudentsPage extends StatelessWidget {
+  const StudentsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Students',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: const Color(0xFF183D32),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${students.length} learner profiles',
+                style: const TextStyle(color: Color(0xFF718078)),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: OrientationBuilder(
+            builder: (context, orientation) {
+              final columns = orientation == Orientation.landscape ? 2 : 1;
+              return GridView.count(
+                key: const ValueKey('student-grid'),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                crossAxisCount: columns,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 8,
+                childAspectRatio: columns == 1 ? 3.8 : 2.8,
+                children: students
+                    .map(
+                      (student) => StudentCard(
+                        key: ValueKey('student-${student.name}'),
+                        student: student,
+                      ),
+                    )
+                    .toList(),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class StudentCard extends StatelessWidget {
+  const StudentCard({required this.student, super.key});
+
+  final Student student;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: const BorderSide(color: Color(0xFFE6EBE6)),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Contacts',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: const Color(0xFF183D32),
-                    fontWeight: FontWeight.w800,
+      child: ListTile(
+        key: ValueKey('student-tile-${student.name}'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFDCEBE3),
+          foregroundColor: const Color(0xFF245B4A),
+          child: Text(student.name[0]),
+        ),
+        title: Text(
+          student.name,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text('${student.studentId} · ${student.course}'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => StudentDetailPage(student: student),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StudentDetailPage extends StatelessWidget {
+  const StudentDetailPage({required this.student, super.key});
+
+  final Student student;
+
+  void _showContactMessage(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Contact ${student.name} at ${student.email}')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: CustomScrollView(
+        key: const ValueKey('student-detail-scroll'),
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 190,
+            foregroundColor: Colors.white,
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(student.name),
+              background: Container(
+                color: const Color(0xFF245B4A),
+                child: Center(
+                  child: CircleAvatar(
+                    radius: 42,
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF245B4A),
+                    child: Text(
+                      student.name[0],
+                      style: const TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${contacts.length} people in your community',
-                  style: const TextStyle(color: Color(0xFF718078)),
-                ),
-              ],
+              ),
             ),
           ),
-          Expanded(
-            child: ListView.builder(
-              key: const ValueKey('contact-list'),
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-              itemCount: contacts.length,
-              itemBuilder: (context, index) {
-                final contact = contacts[index];
-                return ContactListTile(
-                  key: ValueKey('contact-${contact.name}'),
-                  contact: contact,
-                  onCall: () => _callContact(context, contact),
-                );
-              },
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Student profile',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: const Color(0xFF183D32),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _StudentInfoCard(
+                    icon: Icons.badge_outlined,
+                    label: 'Student ID',
+                    value: student.studentId,
+                  ),
+                  _StudentInfoCard(
+                    icon: Icons.school_outlined,
+                    label: 'Enrolled course',
+                    value: student.course,
+                  ),
+                  _StudentInfoCard(
+                    icon: Icons.email_outlined,
+                    label: 'Email',
+                    value: student.email,
+                  ),
+                  _StudentInfoCard(
+                    icon: Icons.phone_outlined,
+                    label: 'Phone',
+                    value: student.phoneNumber,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: FloatingActionButton(
+        key: const ValueKey('student-contact-fab'),
+        onPressed: () => _showContactMessage(context),
+        tooltip: 'Contact ${student.name}',
+        child: const Icon(Icons.mail_outline),
+      ),
+      bottomNavigationBar: BottomAppBar(
+        shape: const CircularNotchedRectangle(),
+        child: Row(
+          children: [
+            IconButton(
+              key: const ValueKey('student-detail-back'),
+              tooltip: 'Back to students',
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back),
+            ),
+            const Text('Student details'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StudentInfoCard extends StatelessWidget {
+  const _StudentInfoCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: ListTile(
+        leading: Icon(icon, color: const Color(0xFF245B4A)),
+        title: Text(label, style: const TextStyle(fontSize: 12)),
+        subtitle: Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        ),
       ),
     );
   }
