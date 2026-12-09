@@ -56,16 +56,14 @@ class Contact {
 }
 
 const contacts = <Contact>[
-  Contact(name: 'Ava Martinez', phoneNumber: '(415) 555-0132'),
-  Contact(name: 'Benjamin Carter', phoneNumber: '(415) 555-0184'),
-  Contact(name: 'Chloe Nguyen', phoneNumber: '(628) 555-0141'),
-  Contact(name: 'Daniel Wilson', phoneNumber: '(510) 555-0173'),
-  Contact(name: 'Ella Thompson', phoneNumber: '(415) 555-0196'),
-  Contact(name: 'Farah Ahmed', phoneNumber: '(650) 555-0127'),
-  Contact(name: 'Gabriel Rivera', phoneNumber: '(408) 555-0159'),
-  Contact(name: 'Hannah Kim', phoneNumber: '(925) 555-0118'),
-  Contact(name: 'Isaac Brown', phoneNumber: '(707) 555-0165'),
-  Contact(name: 'Julia Patel', phoneNumber: '(415) 555-0109'),
+  Contact(name: 'Hassan', phoneNumber: '+92 300 000 0001'),
+  Contact(name: 'Hussain', phoneNumber: '+92 301 000 0002'),
+  Contact(name: 'Ali', phoneNumber: '+92 302 000 0003'),
+  Contact(name: 'Ahmad', phoneNumber: '+92 303 000 0004'),
+  Contact(name: 'Usman', phoneNumber: '+92 304 000 0005'),
+  Contact(name: 'Rubab', phoneNumber: '+92 305 000 0006'),
+  Contact(name: 'Eshal', phoneNumber: '+92 306 000 0007'),
+  Contact(name: 'Ayisha', phoneNumber: '+92 307 000 0008'),
 ];
 
 class ContactsPage extends StatelessWidget {

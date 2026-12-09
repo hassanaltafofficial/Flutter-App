@@ -15,7 +15,7 @@ void main() {
     await tester.pumpWidget(const HassansLearningApp());
 
     expect(find.text('Contacts'), findsOneWidget);
-    expect(find.text('10 people in your community'), findsOneWidget);
+    expect(find.text('8 people in your community'), findsOneWidget);
     final list = tester.widget<ListView>(
       find.byKey(const ValueKey('contact-list')),
     );
@@ -25,13 +25,25 @@ void main() {
       (childrenDelegate as SliverChildBuilderDelegate).childCount,
       contacts.length,
     );
-    expect(find.text('Ava Martinez'), findsOneWidget);
-    expect(find.text('(415) 555-0132'), findsOneWidget);
-    expect(find.text('A'), findsOneWidget);
+    for (final name in [
+      'Hassan',
+      'Hussain',
+      'Ali',
+      'Ahmad',
+      'Usman',
+      'Rubab',
+      'Eshal',
+      'Ayisha',
+    ]) {
+      expect(contacts.any((contact) => contact.name == name), isTrue);
+    }
+    expect(find.text('Hassan'), findsOneWidget);
+    expect(find.text('+92 300 000 0001'), findsOneWidget);
+    expect(find.text('H'), findsNWidgets(2));
 
-    await tester.tap(find.byKey(const ValueKey('call-Ava Martinez')));
+    await tester.tap(find.byKey(const ValueKey('call-Hassan')));
     await tester.pumpAndSettle();
-    expect(find.text('Calling Ava Martinez at (415) 555-0132'), findsOneWidget);
+    expect(find.text('Calling Hassan at +92 300 000 0001'), findsOneWidget);
   });
 
   testWidgets('contacts screen links to learner registration', (tester) async {
