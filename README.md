@@ -29,6 +29,15 @@ These are local demonstrations; data is not uploaded to a server. Shared
 preferences and Hive keep their values on the device, while the RAM counter is
 temporary.
 
+### Implementation evidence
+
+These Chrome captures show the storage demonstrations in this app. SQLite is
+restricted to Android and iOS, so the web build reports that platform limitation.
+
+![RAM and SharedPreferences storage options](docs/screenshots/storage-api-evidence.png)
+
+![SQLite and Hive storage options](docs/screenshots/storage-api-evidence-details.png)
+
 ## Firebase / Cloud Firestore
 
 The Android app is registered with the `hassan-s-learning` Firebase project.
